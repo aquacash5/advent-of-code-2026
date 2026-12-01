@@ -1,0 +1,9 @@
+[alias]
+xtask = "run -q --package xtask --"
+
+[env]
+# Z3_LIBRARY_PATH_OVERRIDE = "/home/linuxbrew/.linuxbrew/lib"
+# Z3_SYS_Z3_HEADER = "/home/linuxbrew/.linuxbrew/include/z3.h"
+# PKG_CONFIG_PATH = "/home/linuxbrew/.linuxbrew/lib/pkgconfig"
+# CC = "/home/linuxbrew/.linuxbrew/bin/clang"
+# CXX = "/home/linuxbrew/.linuxbrew/bin/clang"
