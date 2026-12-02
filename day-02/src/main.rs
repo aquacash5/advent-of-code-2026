@@ -1,11 +1,10 @@
-use std::{iter, ops::Sub};
+use std::iter;
 
 use itertools::Itertools;
-use nom::bits::complete::tag;
 #[allow(clippy::wildcard_imports)]
 use utils::*;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(usize)]
 enum Color {
     Red = 0,
@@ -62,8 +61,19 @@ fn part1(input: &InputData) -> AocResult<usize> {
 }
 
 #[allow(clippy::unnecessary_wraps)]
-fn part2(input: &InputData) -> AocResult<()> {
-    Ok(())
+fn part2(input: &InputData) -> AocResult<usize> {
+    Ok(input
+        .0
+        .iter()
+        .copied()
+        .counts()
+        .iter()
+        .sorted_by_key(|(k, _)| Color::Red.distance(k))
+        .rev()
+        .fold((Color::Red, 0usize), |(last, total), (color, count)| {
+            (*color, total + last.distance(color) + (6 * (count - 1)))
+        })
+        .1)
 }
 
 aoc_main!(parse, part1, part2);
@@ -75,6 +85,9 @@ mod tests {
     const INPUT_1: &str = "roygbv";
     const INPUT_2: &str = "vbgyor";
     const INPUT_3: &str = "vvvvvv";
+    const INPUT_4: &str = "vrvbvg";
+    const INPUT_5: &str = "groovyyoyo";
+    const INPUT_6: &str = "roygbvroygbvroygbv";
 
     #[test]
     fn test_parser() {
@@ -106,6 +119,8 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        // assert_part!(parse, part2, INPUT_1, ());
+        assert_part!(parse, part2, INPUT_4, 33);
+        assert_part!(parse, part2, INPUT_5, 55);
+        assert_part!(parse, part2, INPUT_6, 103);
     }
 }
