@@ -1,6 +1,5 @@
 use std::{collections::HashSet, hash::Hash, num::NonZeroUsize};
 
-use itertools::Itertools;
 #[allow(clippy::wildcard_imports)]
 use utils::*;
 
@@ -21,7 +20,32 @@ impl Square {
     }
 
     fn rotate(&self, rotation: usize) -> Option<Self> {
-        None
+        let temp = Self {
+            top_left: self.top_left,
+            top_right: Coordinate {
+                row: self.top_right.row.checked_add(rotation)?,
+                col: self.top_right.col.checked_sub(rotation)?,
+            },
+            bottom_left: Coordinate {
+                row: self.bottom_left.row.checked_sub(rotation)?,
+                col: self.bottom_left.col.checked_sub(rotation)?,
+            },
+            bottom_right: Coordinate {
+                row: self.bottom_right.row,
+                col: self.bottom_right.col.checked_sub(rotation * 2)?,
+            },
+        };
+        if (temp.top_right.row <= temp.top_left.row
+            && temp.bottom_left.row <= temp.top_left.row
+            && temp.bottom_right.row <= temp.top_left.row)
+            || (temp.top_right.col <= temp.top_left.col
+                && temp.bottom_left.col <= temp.top_left.col
+                && temp.bottom_right.col <= temp.top_left.col)
+        {
+            None
+        } else {
+            Some(temp)
+        }
     }
 }
 
@@ -42,13 +66,11 @@ impl Coordinate {
 
         Square {
             top_left: *self,
-            top_right: Coordinate::new(alt_row, self.col),
-            bottom_left: Coordinate::new(self.row, alt_col),
+            top_right: Coordinate::new(self.row, alt_col),
+            bottom_left: Coordinate::new(alt_row, self.col),
             bottom_right: Coordinate::new(alt_row, alt_col),
         }
     }
-
-    // fn diamond(&self, size: NonZeroUsize, rotate: usize) -> Option<Vec<Coordinate>> {}
 }
 
 #[derive(Debug, PartialEq)]
@@ -105,8 +127,22 @@ fn part1(input: &InputData) -> AocResult<usize> {
 }
 
 #[allow(clippy::unnecessary_wraps)]
-fn part2(input: &InputData) -> AocResult<()> {
-    Ok(())
+fn part2(input: &InputData) -> AocResult<usize> {
+    Ok(input
+        .coordinates
+        .iter()
+        .flat_map(|coordinate| {
+            let remaining_size = (input.width + 1) - coordinate.row;
+            (1..=remaining_size)
+                .into_iter()
+                .map(|size| NonZeroUsize::new(size).unwrap())
+                .flat_map(move |size| {
+                    (0..=size.get())
+                        .filter_map(move |rotation| coordinate.square(size).rotate(rotation))
+                        .filter(|square| square.within(&input.coordinates))
+                })
+        })
+        .count())
 }
 
 aoc_main!(parse, part1, part2);
@@ -156,6 +192,14 @@ mod tests {
 .#.#.
 .##.#
 ";
+    const INPUT_8: &str = "#######
+#######
+#######
+#######
+#######
+#######
+#######
+";
 
     #[test]
     fn test_parser() {
@@ -193,5 +237,6 @@ mod tests {
         assert_part!(parse, part1, INPUT_5, 2);
         assert_part!(parse, part2, INPUT_6, 1);
         assert_part!(parse, part2, INPUT_7, 5);
+        assert_part!(parse, part2, INPUT_8, 196);
     }
 }
