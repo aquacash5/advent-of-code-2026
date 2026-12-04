@@ -8,6 +8,4 @@ edition = "2024"
 [dependencies]
 itertools.workspace = true
 nom.workspace = true
-rayon = "1.12.0"
 utils = { path = "../utils", version = "*" }
-
